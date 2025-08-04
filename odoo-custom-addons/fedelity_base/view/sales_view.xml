@@ -1,0 +1,55 @@
+<odoo>
+    <record id="view_order_form_inherit" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+             <xpath expr="//field[@name='partner_id']" position="after">
+                   <field name="include_service_charge" widget="boolean_toggle"/>
+            </xpath>
+            <xpath expr="//group[@name='sale_total']" position="after">
+                <group class="oe_subtotal_footer" colspan="2">
+                   <field name="service_charge" readonly="1" force_save="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="sale_margin_sale_order_custom">
+        <field name="name">sale.order.margin.view.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority" eval="15"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tax_totals']" position="after">
+                <div class="d-flex float-end" colspan="2" groups="base.group_user">
+                    <label for="custom_margin"/>
+                    <div>
+                        <field name="custom_margin" readonly="1" force_save="1" class="oe_inline"/>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_form_inherit_custom_margin" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.custom.margin</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <!-- Tree view: keep it simple -->
+                <xpath expr="//field[@name='order_line']/list" position="inside">
+                    <field name="custom_margin" optional="hide"/>
+                </xpath>
+
+                <!-- Form view: add in a separate group -->
+                <xpath expr="//field[@name='order_line']/form" position="inside">
+                    <group string="Advanced Info" col="2" invisible="1">
+                        <field name="custom_margin" />
+                    </group>
+                </xpath>
+            </field>
+    </record>
+
+
+
+</odoo>

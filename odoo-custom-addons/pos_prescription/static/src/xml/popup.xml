@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_prescription.PrescriptionAttachmentPopup" owl="1">
+        <Dialog title="'Attach Prescription'" footer="false">
+
+        
+            <div class="mb-3">
+                <label class="form-label">Product</label>
+                <div class="form-control-plaintext">
+                    <t t-esc="props.selectedProduct?.display_name || 'No product selected'"/>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Upload Prescription</label>
+                <input type="file" class="form-control" t-ref="fileInput"/>
+                 <div class="mt-3 d-flex gap-2">
+                    <button class="btn btn-primary" t-on-click="save">Attach</button>
+
+                    <button class="btn btn-secondary" t-on-click="cancel">Cancel</button>
+                </div>
+               
+            </div>
+
+           
+        </Dialog>
+    </t>
+</templates>

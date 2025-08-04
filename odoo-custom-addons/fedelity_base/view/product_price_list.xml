@@ -1,0 +1,51 @@
+<odoo>
+  <record id="view_product_price_tree_history_tree" model="ir.ui.view">
+    <field name="name">product.price.tree.history</field>
+    <field name="model">product.price.tree.history</field>
+    <field name="arch" type="xml">
+      <list sample="1" js_class="stock_report_list_view" duplicate="0" editable="bottom">
+        <field name="product_id"/>
+        <field name="price_update_date"/>
+        <field name="buying_price"/>
+        <field name="selling_price"/>
+        <field name="qty"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_product_price_tree_tree" model="ir.ui.view">
+    <field name="name">product.price.tree.tree</field>
+    <field name="model">product.price.tree</field>
+    <field name="arch" type="xml">
+      <list sample="1" js_class="stock_report_list_view" duplicate="0" editable="bottom">
+        <header>
+           <button name="update_prices"  string="Update Price" type="object" class="btn-primary ms-1" display="always"/>
+        </header>
+        <field name="product_id"/>
+        <field name="price_update_date" readonly="1" force_save="1"/>
+        <field name="buying_price"/>
+        <field name="selling_price"/>
+        <field name="qty" readonly="1" force_save="1"/>
+        <field name="margin" readonly="1" force_save="1"/>
+        <field name="last_price" readonly="1" force_save="1"/>
+        <field name="gain_loss" readonly="1" force_save="1"/>
+        <field name="gain_loss_per" readonly="1" force_save="1"/>
+        <button name="action_view_history"
+            type="object"
+            icon="fa-history"
+            class="btn-secondary"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="action_product_price_tree" model="ir.actions.act_window">
+    <field name="name">Product Price Tree</field>
+    <field name="res_model">product.price.tree</field>
+    <field name="view_mode">list</field>
+  </record>
+
+
+  <menuitem id="menu_product_price_tree_root"
+            name="Product Price Tree"
+            action="action_product_price_tree"
+            />
+</odoo>

@@ -1,0 +1,21 @@
+<odoo>
+    <record id="view_partner_form_inherit_petty_cash" model="ir.ui.view">
+        <field name="name">res.partner.form.petty.cash.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+             <xpath expr="//field[@name='category_id']" position="after">
+                 <field name="is_petty_cash_holder" widget="boolean_toggle" groups="account.group_account_manager"/>
+             </xpath>
+             <xpath expr="//sheet/notebook" position="inside">
+                    <field name="is_petty_cash_holder" invisible="1"/>
+                    <page string="Petty Cash Accounts"  invisible="is_petty_cash_holder == False">
+                        <group>
+                           <field name="petty_cash_account_ids"/>
+                           <field name="cashier_location"/>
+                        </group>
+                    </page>
+             </xpath>
+        </field>
+    </record>
+</odoo>

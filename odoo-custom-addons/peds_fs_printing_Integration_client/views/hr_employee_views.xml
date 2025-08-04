@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_pos_integration" model="ir.ui.view">
+        <field name="name">hr.employee.form.pos.integration</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='pin']" position="before">
+                <field name="pos_host_address" String="POS address" placeholder="e.g., http://pos.example.com"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="pos_prescription.ProductCardPatch" t-inherit="point_of_sale.OrderWidget" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='props.lines']" position="inside">
+            <t t-if="line.product_id and line.product_id.is_prescription_required">
+                <div class="d-flex align-items-center flex-wrap">
+                    <t t-if="this.isPrescriptionAttached(line.product_id.id)">
+                        <!-- <span class="badge bg-success ms-2">Attached</span> -->
+                        <div class="ms-2">
+                            <button class="btn btn-primary btn-sm py-0 px-1 me-1"
+                                t-on-click="() => this.onClickAttachPrescription(line.product_id)">
+                                Change
+                            </button>
+
+                            <button class="btn btn-danger btn-sm py-0 px-1"
+                                t-on-click="() => this.onClickRemovePrescription(line.product_id.id)">
+                                Remove
+                            </button>
+
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <button class="btn btn-sm btn-danger ms-2"
+                            t-on-click="() => this.onClickAttachPrescription(line.product_id)">
+                            Attach Prescription
+                        </button>
+                    </t>
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,30 @@
+{
+    "name": "BCRS",
+    "summary": "add BCRS payment in sales,invoice and pos",
+    "version": "17.0.1.0.0",
+    "category": "Point of Sale,Sale",
+    "website": "https://www.prettyneat.io",
+    "author": "prerty neat software/ Amen Mesfin",
+    "license": "LGPL-3",
+    "development_status": "Production/Stable",
+    "depends": [
+        'base','contacts','portal','website_sale','product','point_of_sale'
+    ],
+    "application": False,
+    "installable": True,
+    "data": [
+          'data/product.xml',
+          'view/product.xml',
+          'view/sales_view.xml',
+          'view/invoice.xml',
+          'report/sales_report.xml',
+          'report/invoice_report.xml'
+    ],
+    'assets': {
+            'point_of_sale._assets_pos': [
+                '/bcrs/static/src/js/models.js',
+                '/bcrs/static/src/js/order_line.js',
+                '/bcrs/static/src/js/'  
+            ],
+        },
+}

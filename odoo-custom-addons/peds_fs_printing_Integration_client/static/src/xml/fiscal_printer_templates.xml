@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="peds_fs_printing_Integration_client.FormViewExtension" t-inherit="web.FormView" t-inherit-mode="extension" owl="1">
+        <xpath expr="//t[@t-set-slot='control-panel-create-button']" position="inside">
+            <t t-if="model.root.resModel === 'account.move' and model.root.data.state === 'posted'">
+                <div class="o_custom_buttons" style="display: inline-block; margin-right: 5px;">
+                    <button type="button" id="print_to_pos" class="btn btn-primary" t-on-click="printToPOS">Print to POS</button>
+                    <button type="button" id="cancel_pos" class="btn btn-secondary" t-on-click="cancelPOS" >Cancel POS</button>
+                    <!-- <button type="button" id="get_fs_info" class="btn btn-info" t-on-click="getFSInfo" >Get POS FS Info</button> -->
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>

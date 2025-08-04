@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_attachment_report.extend_receipt_screen" inherit_id="point_of_sale.ReceiptScreen" t-inherit-mode="extension">
+        <xpath expr="//button[contains(., 'Print Full Receipt')]" position="replace">
+            <button class="button print btn btn-lg btn-secondary w-100 py-3" t-on-click="() => doFullPrint.call()">
+                <i t-attf-class="fa {{doFullPrint.status === 'loading' ? 'fa-fw fa-spin fa-circle-o-notch' : 'fa-print'}} me-1" />Print Attachment
+            </button>
+        </xpath>
+    </t>
+</templates>
+

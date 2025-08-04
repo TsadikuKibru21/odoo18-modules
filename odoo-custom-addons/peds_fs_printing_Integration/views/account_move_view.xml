@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_move_form_pos_integration" model="ir.ui.view">
+        <field name="name">account.move.form.pos.integration</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="inside">
+                <button name="action_print_to_pos" type="object" string="Print to POS" class="oe_highlight" invisible="state != 'posted'"/>
+                <button name="action_cancel_fiscal" type="object" string="Cancel POS" class="oe_highlight" invisible="state != 'posted'"/>
+                <button name="action_get_fs_info" type="object" string="Get POS FS Info" class="oe_highlight" invisible="state != 'posted'"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="FS" name="fs_tab">
+                    <group name="fs_group" string="Fiscal Information">
+                        <group>
+                            <field name="fs_number"/>
+                            <field name="fs_timestamp"/>
+                            <field name="fs_current_user"/>
+                        </group>
+                        <group>
+                            <field name="fs_customer_name"/>
+                            <field name="fs_machine_id"/>
+                            <field name="fs_ej_number"/>
+                            <field name="fs_transaction_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

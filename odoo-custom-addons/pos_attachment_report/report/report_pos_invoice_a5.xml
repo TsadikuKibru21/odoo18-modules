@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Report Template -->
+    <template id="report_pos_invoice_custom_template">
+    <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2 style="text-align: center">Cash Sales Voucher</h2>
+                <img src="/pos_attachment_report/static/img/attachment12.png" alt="Attachment"
+                style="position:absolute;top:0px; width:800px;z-index:-1 bottom:0px;"
+                class="attachment" />
+                
+                <t t-set="order" t-value="docs[0]"/>
+
+                <!-- Report Details -->
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <p><strong class="me-1">To:</strong> <span t-esc="order.partner_id.name"/></p>
+                        <p><strong class="me-1">TIN No:</strong> <span t-esc="order.partner_id.vat"/></p>
+                        <p><strong class="me-1">Address:</strong> <span t-esc="order.company_id.street"/></p>
+                        <p><strong class="me-1">FS No:</strong> <span t-esc="order.fs_number"/></p>
+                        <p><strong class="me-1">MRC No:</strong> <span t-esc="order.fs_number"/></p>
+                    </div>
+                    <div class="col-6">
+                        <p><strong class="me-1">Voucher No:</strong> <span t-esc="order.name"/></p>
+                        <p><strong class="me-1">Date:</strong> <span t-esc="order.date_order" t-options='{"widget": "datetime"}'/></p>
+                      
+
+                    </div>
+                </div>
+
+                <!-- Order Lines -->
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>S/N</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                            <th>Qty</th>
+                            <th>Unit</th>
+                            <th>Unit Amount</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="counter" t-value="0"/>
+                        <t t-foreach="order.lines" t-as="line">
+                            <t t-set="counter" t-value="counter + 1"/>
+                            <tr>
+                                <td><span t-esc="counter"/></td>
+                                <td><span t-esc="line.product_id.default_code"/></td>
+                                <td><span t-esc="line.product_id.name"/></td>
+                                <td><span t-esc="line.qty" t-options='{"widget": "integer"}'/> </td>
+                                <td><span t-esc="line.product_uom_id.name"/></td>
+                                <td><span t-esc="line.price_unit" /></td>
+                                <td><span t-esc="line.price_subtotal_incl" /></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                 
+                </table>
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <p><strong>Payment Method:</strong> <span t-esc="order.payment_ids.payment_method_id.name"/> (<span t-esc="order.amount_paid" />)</p>
+                        <p><strong>Amount in Words:</strong> <span t-esc="order.company_id.currency_id.amount_to_text(order.amount_total)"/> Birr Only</p>
+                    </div>
+                </div>
+
+                <!-- Layout with Totals on the right and Voucher Operators -->
+                <div class="row">
+                    <div class="col-6">
+                        <!-- Empty space on the left -->
+                    </div>
+                    <div class="col-6">
+                        <!-- New table for totals -->
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td class="text-end"><strong>Sub Total:</strong></td>
+                                    <td></td>
+                                    <td><span t-esc="order.amount_total" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-end"><strong>VAT(15%):</strong></td>
+                                    <td><span t-esc="sum(line.price_unit for line in order.lines)" /></td>
+                                    <td><span t-esc="order.amount_tax" /></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-end"><strong>Grand Total:</strong></td>
+                                    <td></td>
+                                    <td><span t-esc="order.amount_total" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <!-- Voucher Operators -->
+                        <p><strong>Voucher Operators:</strong></p>
+                        <p>1. Prepared By: <span t-esc="order.user_id.name"/> on <span t-esc="order.date_order" t-options='{"widget": "date"}'/></p>
+                        <p>2. Void ____________________</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+</template>
+   
+    <record id="report_pos_invoice_a5" model="ir.actions.report">
+        <field name="name">POS Invoice A5</field>
+        <field name="model">pos.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_attachment_report.report_pos_invoice_custom_template</field>
+        <field name="report_file">pos_attachment_report.report_pos_invoice_custom_template</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'POS - %s' % (object.fs_number)</field>
+    </record>
+  
+</odoo>

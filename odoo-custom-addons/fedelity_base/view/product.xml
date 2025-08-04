@@ -1,0 +1,43 @@
+<odoo>
+    <record id="view_product_form_inherit_fedelity_base" model="ir.ui.view">
+        <field name="name">product.product.form.bcrs</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='default_code']" position="before">
+                    <field name="is_services_charge" widget="boolean_toggle"/>
+                    <field name="service_charger_percentage"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_product_template_form_inherit_custom_prices" model="ir.ui.view">
+          <field name="name">product.template.form.inherit.custom.prices</field>
+          <field name="model">product.template</field>
+          <field name="inherit_id" ref="product.product_template_only_form_view"/>
+          <field name="arch" type="xml">
+            <xpath expr="//div[@name='list_price_uom']" position="after">
+                <label for="custom_buying_price"/>
+                <div name="list_price_uom">
+                    <field name="custom_buying_price" class="oe_inline"/>
+                </div>
+                <label for="custom_margin"/>
+                <div name="list_price_uom">
+                    <field name="custom_margin" class="oe_inline"/>
+                </div>
+
+            </xpath>
+          </field>
+    </record>
+
+    <record id="view_picking_type_form_inherit_cashier_location" model="ir.ui.view">
+        <field name="name">stock.picking.type.form.inherit.cashier.location</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.view_picking_type_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sequence_code']" position="after">
+                <field name="cashier_location"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

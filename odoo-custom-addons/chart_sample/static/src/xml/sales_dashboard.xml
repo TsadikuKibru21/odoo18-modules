@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <templates xml:space="preserve">
+    
+        <t t-name="chart_sample.combined_dashboard" owl="1">
+            <div class="combined-dashboard p-4 mt-4">
+                <!-- Sales Dashboard Section -->
+                <div class="dashboard-section sales-section">
+                    <h2 class="section-title">Sales Dashboard</h2>
+                    <div class="big-card p-4 rounded-4 mb-5">
+                        <!-- Sales Navbar -->
+                        <div class="navbar-card d-flex flex-wrap flex-md-row flex-column justify-content-between align-items-center p-2 mb-3 shadow rounded-4 bg-white">
+                            <div class="d-flex flex-column flex-md-row gap-2 w-100">
+                                <label for="salesDateFrom" class="form-label">Date From</label>
+                                <input type="date" id="salesDateFrom" class="form-control" t-on-change="onSalesStartDateChange"/>
+                                <label for="salesDateTo" class="form-label">Date To</label>
+                                <input type="date" id="salesDateTo" class="form-control" t-on-change="onSalesEndDateChange"/>
+                                <input type="text" class="form-control" placeholder="Search Sales..." t-on-input="onSalesSearchQueryChange"/>
+                            </div>
+                        </div>
+
+                        <!-- Sales Statistic Cards -->
+                        <div class="d-flex flex-wrap flex-md-nowrap gap-3 mb-4">
+                            <div id="salesCard" class="stat-card blue text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('sale')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Sales</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.salesPercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="salesStats.totalSales"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">📈</span>
+                            </div>
+                            <div id="quotationsCard" class="stat-card red text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('quotation')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Quotations</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.quotationsPercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="salesStats.totalQuotations"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">📝</span>
+                            </div>
+                            <div id="ordersCard" class="stat-card yellow text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('order')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Orders</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.ordersPercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="salesStats.totalOrders"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">📦</span>
+                            </div>
+                            <div id="revenueCard" class="stat-card green text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('all')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Revenue</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.revenuePercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6">$<t t-esc="salesStats.totalRevenue"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">💰</span>
+                            </div>
+                        </div>
+
+                        <!-- Sales Graphs -->
+                        <div class="d-flex flex-column flex-md-row gap-3 overflow-x-auto px-2">
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="width: 100%; height: 300px;">
+                                <canvas t-ref="salesCanvas" style="width: 100%; height: 100%;"></canvas>
+                            </div>
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="width: 50%; height: 300px;">
+                                <canvas t-ref="salesCanvasTwo" style="width: 100%; height: 100%;"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow mt-3" style="width: 100%; height: 300px;">
+                            <canvas t-ref="salesCanvasThree" style="width: 100%; height: 100%;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Dashboard Section -->
+                <div class="dashboard-section inventory-section">
+                    <h2 class="section-title">Inventory Dashboard</h2>
+                    <div class="big-card p-4 rounded-4 mb-5">
+                        <!-- Inventory Navbar -->
+                        <div class="navbar-card d-flex flex-wrap flex-md-row flex-column justify-content-between align-items-center p-2 mb-3 shadow rounded-4 bg-white">
+                            <div class="d-flex flex-column flex-md-row gap-2 w-100">
+                                <input type="text" class="form-control" placeholder="Search Inventory..." t-on-input="onInventorySearchQueryChange"/>
+                                <button class="btn btn-primary" t-on-click="fetchInventoryData">🔄 Reset</button>
+                            </div>
+                        </div>
+
+                        <!-- Inventory Statistic Cards -->
+                        <div class="d-flex flex-wrap flex-md-nowrap gap-3 mb-4">
+                            <div id="productsCard" class="stat-card blue text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('products')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Products</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.totalProducts"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📦</span>
+                            </div>
+                            <div id="stockCard" class="stat-card red text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('stock')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Stock</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.totalStock"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📊</span>
+                            </div>
+                            <div id="stockValueCard" class="stat-card yellow text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('stock_value')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Stock Value</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.totalStockValue"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">💰</span>
+                            </div>
+                            <div id="stockMovementsCard" class="stat-card green text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('stock_movements')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Stock Movements</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.stockMovements"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">🔄</span>
+                            </div>
+                        </div>
+
+                        <!-- Inventory Graphs -->
+                        <div class="d-flex flex-column flex-md-row gap-3 overflow-x-auto px-2">
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="width: 80%; height: 300px;">
+                                <canvas t-ref="inventoryCanvas" style="width: 100%; height: 100%;"></canvas>
+                            </div>
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="width: 30%; height: 300px;">
+                                <canvas t-ref="inventoryCanvasThree" style="width: 100%; height: 100%;"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow mt-3" style="width: 100%; height: 300px;">
+                            <canvas t-ref="inventoryCanvasTwo" style="width: 100%; height: 100%;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purchase Dashboard Section -->
+                <div class="dashboard-section purchase-section">
+                    <h2 class="section-title">Purchase Dashboard</h2>
+                    <div class="big-card p-4 rounded-4 mb-5">
+                        <!-- Purchase Navbar -->
+                        <div class="navbar-card d-flex flex-wrap flex-md-row flex-column justify-content-between align-items-center p-2 mb-3 shadow rounded-4 bg-white">
+                            <div class="d-flex flex-column flex-md-row gap-2 w-100">
+                                <input type="text" class="form-control" placeholder="Search Purchases..." t-on-input="onPurchaseSearchQueryChange"/>
+                                <button class="btn btn-primary" t-on-click="fetchPurchaseData">🔄 Reset</button>
+                            </div>
+                        </div>
+
+                        <!-- Purchase Statistic Cards -->
+                        <div class="d-flex flex-wrap flex-md-nowrap gap-3 mb-4">
+                            <div id="purchaseCard" class="stat-card blue text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('purchase')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Purchases</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalPurchases"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📦</span>
+                            </div>
+                            <div id="rfqCard" class="stat-card red text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('rfq')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total RFQs</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalRFQs"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📊</span>
+                            </div>
+                            <div id="ordersCard" class="stat-card yellow text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('order')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Orders</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalOrders"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">💰</span>
+                            </div>
+                            <div id="spentCard" class="stat-card green text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('spent')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Spent</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalSpent"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">🔄</span>
+                            </div>
+                        </div>
+
+                        <!-- Purchase Graphs -->
+                        <div class="d-flex flex-column flex-md-row gap-3 overflow-x-auto px-2">
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="width: 80%; height: 300px;">
+                                <canvas t-ref="purchaseCanvas" style="width: 100%; height: 100%;"></canvas>
+                            </div>
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="width: 30%; height: 300px;">
+                                <canvas t-ref="purchaseCanvasTwo" style="width: 100%; height: 100%;"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow mt-3" style="width: 100%; height: 300px;">
+                            <canvas t-ref="purchaseCanvasThree" style="width: 100%; height: 100%;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Combined Styles -->
+                <style>
+                    .combined-dashboard {
+                        background: #f5f8fb;
+                        padding: 20px;
+                        margin: 20px;
+                        max-height: 90vh;
+                        overflow-y: auto;
+                    }
+
+                    .dashboard-section {
+                        margin-bottom: 40px;
+                    }
+
+                    .section-title {
+                        font-size: 24px;
+                        font-weight: bold;
+                        color: #333;
+                        margin-bottom: 20px;
+                        border-bottom: 2px solid #007bff;
+                        padding-bottom: 10px;
+                    }
+
+                    .big-card {
+                        background: #ffffff;
+                        padding: 20px;
+                        border-radius: 6px;
+                        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                    }
+
+                    .navbar-card {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 10px;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding: 10px;
+                    }
+
+                    .form-control {
+                        width: 150px;
+                        padding: 5px;
+                    }
+
+                    .btn {
+                        padding: 5px 12px;
+                        font-size: 14px;
+                    }
+
+                    .stat-card {
+                        flex: 1;
+                        border-radius: 6px;
+                        position: relative;
+                        height: 120px;
+                    }
+
+                    .blue { background: #daeaf6; color: black; }
+                    .red { background: #ffe2e5; color: black; }
+                    .yellow { background: #fff4de; color: black; }
+                    .green { background: #dcfce7; color: black; }
+
+                    .chart-container {
+                        flex-grow: 1;
+                        min-width: 300px;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        position: relative;
+                        overflow: hidden;
+                    }
+
+                    .chart-container canvas {
+                        width: 100% !important;
+                        height: 100% !important;
+                    }
+
+                    .value-oval {
+                        width: 70px;
+                        height: 40px;
+                        background: #e0e0e0;
+                        border-radius: 50px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        bottom: 0;
+                    }
+
+                    .value-oval p {
+                        padding-top: 5px;
+                        margin: 0;
+                    }
+
+                    .percent-badge {
+                        background: rgba(255, 255, 255, 0.9);
+                        color: black;
+                        padding: 4px 10px;
+                        border-radius: 20px;
+                        font-size: 12px;
+                        font-weight: bold;
+                    }
+
+                    .sales-icon, .inventory-icon {
+                        font-size: 24px;
+                        opacity: 0.8;
+                        bottom: 0;
+                    }
+
+                    @media (max-width: 768px) {
+                        .combined-dashboard {
+                            overflow-y: auto;
+                        }
+                        .navbar-card {
+                            flex-direction: column;
+                            align-items: flex-start;
+                            gap: 8px;
+                        }
+                        .d-flex.flex-md-nowrap {
+                            flex-direction: column;
+                        }
+                        .chart-container {
+                            min-width: 100%;
+                            overflow-x: auto;
+                        }
+                    }
+                </style>
+            </div>
+        </t>
+    </templates>
+</odoo>

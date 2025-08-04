@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_move_form_pos_integration" model="ir.ui.view">
+        <field name="name">account.move.form.pos.integration</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="FS" name="fs_tab">
+                    <group name="fs_group" string="Fiscal Information">
+                        <group>
+                            <field name="fs_number"/>
+                            <field name="fs_timestamp"/>
+                            <field name="fs_current_user"/>
+                        </group>
+                        <group>
+                            <field name="fs_customer_name"/>
+                            <field name="fs_machine_id"/>
+                            <field name="fs_ej_number"/>
+                            <field name="fs_transaction_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

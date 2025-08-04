@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+cashie_location,cashier.location,model_cashier_location,,1,1,1,1
+petty_cash_transfer,petty_cash_transfer,model_petty_cash_transfer,,1,1,1,1
+access_product_price_tree_admin,access.product.price.tree.admin,model_product_price_tree,base.group_system,1,1,1,1
+product_price_tree_history,access.product.price.tree.history,model_product_price_tree_history,base.group_system,1,1,1,1
+

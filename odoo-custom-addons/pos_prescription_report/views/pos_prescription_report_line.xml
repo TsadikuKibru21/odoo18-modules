@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+<record id="view_pos_prescription_report_line_list" model="ir.ui.view">
+        <field name="name">pos.prescription.report.line.list</field>
+        <field name="model">pos.prescription.report.line</field>
+        <field name="arch" type="xml">
+            <list string="Prescription Report Lines" create="0">
+                <field name="pos_session"/>
+                <field name="pos_order"/>
+                <field name="date"/>
+                <field name="product"/>
+                <field name="qty" sum="Quantity"/>
+                <field name="price" sum="Total Price"/>
+                <field name="tax"/>
+                <field name="total_amount" sum="Total Amount"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pos_prescription_report_line_search" model="ir.ui.view">
+        <field name="name">pos.prescription.report.line.search</field>
+        <field name="model">pos.prescription.report.line</field>
+        <field name="arch" type="xml">
+            <search string="Prescription Report Lines">
+                <field name="pos_session"/>
+                <field name="pos_order"/>
+                <field name="product"/>
+                <filter string="POS Session" name="by_pos_session"
+                        context="{'group_by': 'pos_session'}"/>
+                <filter string="POS Order" name="by_pos_order"
+                        context="{'group_by': 'pos_order'}"/>
+                <filter string="Product" name="by_product"
+                        context="{'group_by': 'product'}"/>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- <record id="action_pos_prescription_report_line" model="ir.actions.act_window">
+        <field name="name">Prescription Report</field>
+        <field name="res_model">pos.prescription.report.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_pos_prescription_report_line_list"/>
+        <field name="search_view_id" ref="view_pos_prescription_report_line_search"/>
+
+    </record>
+    <menuitem id="menu_pos_prescription_report_line"
+              parent="point_of_sale.menu_point_rep"
+              name="Generated Report"
+              action="action_pos_prescription_report_line"
+              sequence="11"/> -->
+</odoo>

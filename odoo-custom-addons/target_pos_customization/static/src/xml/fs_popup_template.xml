@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="point_of_sale.FeedbackPopup" owl="1">
+        <Dialog title="props.title" footer="false">
+            <div class="modal-body popup-textarea-wrap">
+                <div>
+                    <input type="text"
+                           class="form-control"
+                           t-model="state.commentValue"
+                           t-ref="comment"
+                           placeholder="Type your FS Number"
+                    />
+                </div>
+            </div>
+            <div class="footer footer-flex modal-footer">
+                <div class="button confirm highlight btn btn-lg btn-primary"
+                     t-on-click="confirm">
+                    <t t-esc="props.confirmText"/>
+                </div>
+                <div class="button cancel btn btn-lg btn-secondary"
+                     t-on-click="cancel">
+                    <t t-esc="props.cancelText"/>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+</templates>

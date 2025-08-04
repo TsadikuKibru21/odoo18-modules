@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="combined_dashboard.combined_dashboard" owl="1">
+        <div class="combined-dashboard p-4 mt-4">
+            <!-- Global Filters -->
+            <div class="global-filters mb-4 p-3 shadow rounded-4 bg-white">
+                <div class="d-flex flex-column flex-md-row gap-3 align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="startDate" class="form-label">Start Date</label>
+                        <input type="date" id="startDate" class="form-control" t-att-value="startDate.value" t-on-change="onStartDateChange"/>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="endDate" class="form-label">End Date</label>
+                        <input type="date" id="endDate" class="form-control" t-att-value="endDate.value" t-on-change="onEndDateChange"/>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="companySelect" class="form-label">Company</label>
+                        <select id="companySelect" class="form-control" t-att-value="selectedCompanyId.value" t-on-change="onCompanyChange">
+                            <option value="">Select a Company</option>
+                            <t t-foreach="companies" t-as="company" t-key="company.id">
+                                <option t-att-value="company.id" t-att-selected="company.id === selectedCompanyId.value"><t t-esc="company.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" t-on-click="resetFilters">🔄 Reset</button>
+                </div>
+            </div>
+
+            <t t-if="error.value">
+                <div class="alert alert-danger" role="alert">
+                    <strong>Error:</strong> <t t-esc="error.value"/>
+                </div>
+            </t>
+            <t t-else="">
+                <!-- Sales Dashboard Section -->
+                <div class="dashboard-section sales-section">
+                    <h2 class="section-title">Sales Dashboard</h2>
+                    <div class="big-card p-4 rounded-4 mb-5">
+                        <!-- Sales Statistic Cards -->
+                        <div class="d-flex flex-wrap flex-md-nowrap gap-3 mb-4">
+                            <div id="salesCard" class="stat-card blue text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('sale')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Sales</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.salesPercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="salesStats.totalSales"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">📈</span>
+                            </div>
+                            <div id="quotationsCard" class="stat-card red text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('quotation')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Quotations</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.quotationsPercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="salesStats.totalQuotations"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">📝</span>
+                            </div>
+                            <div id="ordersCard" class="stat-card yellow text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('order')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Orders</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.ordersPercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="salesStats.totalOrders"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">📦</span>
+                            </div>
+                            <div id="revenueCard" class="stat-card green text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToSalesPage('all')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Revenue</h6>
+                                    <span class="percent-badge"><t t-esc="Math.round(salesStats.revenuePercent)"/>%</span>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6">$<t t-esc="salesStats.totalRevenue"/></p>
+                                </div>
+                                <span class="sales-icon position-absolute bottom-0 end-0 me-2 mb-2">💰</span>
+                            </div>
+                        </div>
+
+                        <!-- Sales Graphs -->
+                        <div class="d-flex flex-column flex-md-row gap-3 overflow-x-auto px-2">
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="min-width: 400px; height: 350px;">
+                                <ChartRenderer
+                                    type="'bar'"
+                                    title="'Top Sales Orders'"
+                                    x_title="'Orders'"
+                                    y_title="'Amount'"
+                                    data="salesData"
+                                    datasetLabels="salesData.datasets.map(dataset => dataset.label)"
+                                    onChartClick="() => {}"/>
+                            </div>
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="min-width: 300px; height: 350px;">
+                                <ChartRenderer
+                                    type="'pie'"
+                                    title="'Top Products'"
+                                    x_title="'Products'"
+                                    y_title="'Amount'"
+                                    data="{ labels: salesData.labels.map((_, i) => salesData.datasets[0].data[i] ? salesData.labels[i] : null).filter(l => l), datasets: [{ data: salesData.datasets[0].data.filter(d => d), label: 'Top Products', backgroundColor: [], borderColor: [], borderWidth: 1 }]}"
+                                    datasetLabels="['Top Products']"
+                                    onChartClick="() => {}"/>
+                            </div>
+                        </div>
+                        <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow mt-3" style="min-width: 400px; height: 350px;">
+                            <ChartRenderer
+                                type="'line'"
+                                title="'Sales Trend'"
+                                x_title="'Orders'"
+                                y_title="'Amount'"
+                                data="salesData"
+                                datasetLabels="salesData.datasets.map(dataset => dataset.label)"
+                                onChartClick="() => {}"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Dashboard Section -->
+                <div class="dashboard-section inventory-section">
+                    <h2 class="section-title">Inventory Dashboard</h2>
+                    <div class="big-card p-4 rounded-4 mb-5">
+                        <!-- Inventory Statistic Cards -->
+                        <div class="d-flex flex-wrap flex-md-nowrap gap-3 mb-4">
+                            <div id="productsCard" class="stat-card blue text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('products')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Products</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.totalProducts"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📦</span>
+                            </div>
+                            <div id="stockCard" class="stat-card red text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('stock')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Stock</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.totalStock"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📊</span>
+                            </div>
+                            <div id="stockValueCard" class="stat-card yellow text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('stock_value')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Stock Value</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.totalStockValue"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">💰</span>
+                            </div>
+                            <div id="stockMovementsCard" class="stat-card green text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToInventoryPage('stock_movements')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Stock Movements</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="inventoryStats.stockMovements"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">🔄</span>
+                            </div>
+                        </div>
+
+                        <!-- Inventory Graphs -->
+                        <div class="d-flex flex-column flex-md-row gap-3 overflow-x-auto px-2">
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="min-width: 400px; height: 350px;">
+                                <ChartRenderer
+                                    type="'bar'"
+                                    title="'Product Stock'"
+                                    x_title="'Products'"
+                                    y_title="'Quantity'"
+                                    data="inventoryData"
+                                    datasetLabels="inventoryData.datasets.map(dataset => dataset.label)"
+                                    onChartClick="() => {}"/>
+                            </div>
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="min-width: 300px; height: 350px;">
+                                <ChartRenderer
+                                    type="'pie'"
+                                    title="'Stock Distribution'"
+                                    x_title="'Products'"
+                                    y_title="'Quantity'"
+                                    data="{ labels: inventoryData.labels.map((_, i) => inventoryData.datasets[0].data[i] ? inventoryData.labels[i] : null).filter(l => l), datasets: [{ data: inventoryData.datasets[0].data.filter(d => d), label: 'Product Stock', backgroundColor: [], borderColor: [], borderWidth: 1 }]}"
+                                    datasetLabels="['Product Stock']"
+                                    onChartClick="() => {}"/>
+                            </div>
+                        </div>
+                        <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow mt-3" style="min-width: 400px; height: 350px;">
+                            <ChartRenderer
+                                type="'line'"
+                                title="'Stock Trend'"
+                                x_title="'Products'"
+                                y_title="'Quantity'"
+                                data="inventoryData"
+                                datasetLabels="inventoryData.datasets.map(dataset => dataset.label)"
+                                onChartClick="() => {}"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purchase Dashboard Section -->
+                <div class="dashboard-section purchase-section">
+                    <h2 class="section-title">Purchase Dashboard</h2>
+                    <div class="big-card p-4 rounded-4 mb-5">
+                        <!-- Purchase Statistic Cards -->
+                        <div class="d-flex flex-wrap flex-md-nowrap gap-3 mb-4">
+                            <div id="purchaseCard" class="stat-card blue text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('purchase')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Purchases</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalPurchases"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📦</span>
+                            </div>
+                            <div id="rfqCard" class="stat-card red text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('rfq')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total RFQs</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalRFQs"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">📊</span>
+                            </div>
+                            <div id="ordersCard" class="stat-card yellow text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('order')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Orders</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalOrders"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">💰</span>
+                            </div>
+                            <div id="spentCard" class="stat-card green text-start p-3 rounded-5 shadow position-relative flex-fill" t-on-click="() => goToPurchasesPage('spent')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="text-dark">Total Spent</h6>
+                                </div>
+                                <div class="value-oval position-absolute bottom-0 start-0 ms-2 mb-2">
+                                    <p class="fw-bold fs-6"><t t-esc="purchaseStats.totalSpent"/></p>
+                                </div>
+                                <span class="inventory-icon position-absolute bottom-0 end-0 me-2 mb-2">🔄</span>
+                            </div>
+                        </div>
+
+                        <!-- Purchase Graphs -->
+                        <div class="d-flex flex-column flex-md-row gap-3 overflow-x-auto px-2">
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="min-width: 400px; height: 350px;">
+                                <ChartRenderer
+                                    type="'bar'"
+                                    title="'Top Purchase Orders'"
+                                    x_title="'Orders'"
+                                    y_title="'Amount'"
+                                    data="purchaseData"
+                                    datasetLabels="purchaseData.datasets.map(dataset => dataset.label)"
+                                    onChartClick="() => {}"/>
+                            </div>
+                            <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow" style="min-width: 300px; height: 350px;">
+                                <ChartRenderer
+                                    type="'pie'"
+                                    title="'Top Purchased Products'"
+                                    x_title="'Products'"
+                                    y_title="'Amount'"
+                                    data="{ labels: purchaseData.labels.map((_, i) => purchaseData.datasets[0].data[i] ? purchaseData.labels[i] : null).filter(l => l), datasets: [{ data: purchaseData.datasets[0].data.filter(d => d), label: 'Top Purchased Products', backgroundColor: [], borderColor: [], borderWidth: 1 }]}"
+                                    datasetLabels="['Top Purchased Products']"
+                                    onChartClick="() => {}"/>
+                            </div>
+                        </div>
+                        <div class="chart-container flex-fill border rounded-4 p-3 bg-white shadow mt-3" style="min-width: 400px; height: 350px;">
+                            <ChartRenderer
+                                type="'line'"
+                                title="'Purchase Trend'"
+                                x_title="'Orders'"
+                                y_title="'Amount'"
+                                data="purchaseData"
+                                datasetLabels="purchaseData.datasets.map(dataset => dataset.label)"
+                                onChartClick="() => {}"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+            <!-- Combined Styles -->
+            <style>
+                .combined-dashboard {
+                    background: #f5f8fb;
+                    padding: 20px;
+                    margin: 20px;
+                    height: 90vh;
+                    min-height: 600px;
+                    overflow-y: auto;
+                }
+                .global-filters {
+                    background: #ffffff;
+                    padding: 15px;
+                    border-radius: 6px;
+                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                }
+                .dashboard-section {
+                    margin-bottom: 40px;
+                }
+                .section-title {
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: #333;
+                    margin-bottom: 20px;
+                    border-bottom: 2px solid #007bff;
+                    padding-bottom: 10px;
+                }
+                .big-card {
+                    background: #ffffff;
+                    padding: 20px;
+                    border-radius: 6px;
+                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                }
+                .form-control {
+                    width: 200px;
+                    padding: 5px;
+                    font-size: 14px;
+                }
+                .btn {
+                    padding: 5px 12px;
+                    font-size: 14px;
+                }
+                .stat-card {
+                    flex: 1;
+                    border-radius: 6px;
+                    position: relative;
+                    height: 120px;
+                    cursor: pointer;
+                }
+                .blue { background: #daeaf6; color: black; }
+                .red { background: #ffe2e5; color: black; }
+                .yellow { background: #fff4de; color: black; }
+                .green { background: #dcfce7; color: black; }
+                .chart-container {
+                    flex-grow: 1;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    position: relative;
+                    overflow: hidden;
+                }
+                .chart-container canvas {
+                    width: 100% !important;
+                    height: 100% !important;
+                }
+                .value-oval {
+                    width: 70px;
+                    height: 40px;
+                    background: #e0e0e0;
+                    border-radius: 50px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    bottom: 0;
+                }
+                .value-oval p {
+                    padding-top: 5px;
+                    margin: 0;
+                }
+                .percent-badge {
+                    background: rgba(255, 255, 255, 0.9);
+                    color: black;
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                    font-size: 12px;
+                    font-weight: bold;
+                }
+                .sales-icon, .inventory-icon {
+                    font-size: 24px;
+                    opacity: 0.8;
+                    bottom: 0;
+                }
+                @media (max-width: 768px) {
+                    .combined-dashboard {
+                        overflow-y: auto;
+                    }
+                    .global-filters {
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 8px;
+                    }
+                    .d-flex.flex-md-nowrap {
+                        flex-direction: column;
+                    }
+                    .chart-container {
+                        min-width: 100%;
+                        overflow-x: auto;
+                    }
+                    .form-control {
+                        width: 100%;
+                    }
+                }
+            </style>
+        </div>
+    </t>
+</templates>

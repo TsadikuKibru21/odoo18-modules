@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data> 
+        <!-- Inherit and override the original report template -->
+        <template id="custom_sale_details_report_template" inherit_id="point_of_sale.pos_session_sales_details">
+            <xpath expr="//div[@id='sales']" position="replace">
+                <div t-if="products" id="sales">
+                    <h6 class="bg-secondary p-1 fw-bold">Sales</h6>
+                    <div class="oe_structure"></div>
+                    <t t-set="current_fs_number" t-value="None"/>
+                    <t t-foreach="products" t-as="category">
+                        <t t-set="fs_number" t-value="category.get('fs_number', 'N/A')"/>
+                        <t t-if="fs_number != current_fs_number">
+                            <h5 class="fw-bold mt-3">FS Number: <span t-out="fs_number">FS12345</span></h5>
+                            <t t-set="current_fs_number" t-value="fs_number"/>
+                        </t>
+                        <table class="table table-sm table-borderless">
+                            <tbody>
+                                <tr class="border-bottom border-secondary">
+                                    <td class="ps-4 fw-bold"><span t-out="category['name']">Technical Stuffs</span></td>
+                                    <td class="fw-bold"/>
+                                    <td class="text-end fw-bold"><span t-out="category['qty']">5</span></td>
+                                    <td class="text-end fw-bold">
+                                        <t t-if="currency['position']">
+                                            <span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">10000.00</span><span t-esc="currency['symbol']">$</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-esc="currency['symbol']">$</span><span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">10000.00</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr t-foreach="category['products']" t-as="line" class="border-bottom border-secondary">
+                                    <t t-set="internal_reference" t-value="line['code'] and '[%s] ' % line['code'] or ''"/>
+                                    <td class="ps-5"><span t-out="internal_reference">Ref 876787</span><span t-out="line['product_name']">Laptop model x</span></td>
+                                    <td/>
+                                    <td class="text-end">
+                                        <span t-out="line['quantity']">5</span>
+                                        <t t-if="line['uom'] != 'Units'">
+                                            <span t-out="line['uom']">Unit</span>
+                                        </t>
+                                    </td>
+                                    <td class="text-end">
+                                        <t t-if="currency['position']">
+                                            <span t-out="line['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">567789</span><span t-esc="currency['symbol']">$</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-esc="currency['symbol']">$</span><span t-out="line['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">567789</span>
+                                        </t>
+                                        <t t-if="line['discount'] != 0">
+                                            Disc: <span t-out="line['discount']">45</span>%
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+                    <table class="table table-sm table-borderless">
+                        <tbody>
+                            <tr>
+                                <td><strong>Total</strong></td>
+                                <td/>
+                                <td class="text-end"><strong><span t-out="products_info['qty']">5</span></strong></td>
+                                <td class="text-end">
+                                    <t t-if="currency['position']">
+                                        <strong><span t-out="products_info['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">10000</span><span t-esc="currency['symbol']">$</span></strong>
+                                    </t>
+                                    <t t-else="">
+                                        <strong><span t-esc="currency['symbol']">$</span><span t-out="products_info['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">1000</span></strong>
+                                    </t>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </xpath>
+            <xpath expr="//div[@id='refunds']" position="replace">
+                <div t-if="refund_products" id="refunds">
+                    <h6 class="bg-secondary p-1 fw-bold">Refunds</h6>
+                    <div class="oe_structure"></div>
+                    <t t-set="current_fs_number" t-value="None"/>
+                    <t t-foreach="refund_products" t-as="category">
+                        <t t-set="fs_number" t-value="category.get('fs_number', 'N/A')"/>
+                        <t t-if="fs_number != current_fs_number">
+                            <h5 class="fw-bold mt-3">Fiscal Number: <span t-out="fs_number">FS12345</span></h5>
+                            <t t-set="current_fs_number" t-value="fs_number"/>
+                        </t>
+                        <table class="table table-sm table-borderless">
+                            <tbody>
+                                <tr class="border-bottom border-secondary">
+                                    <td class="ps-4 fw-bold"><span t-out="category['name']">Technical Stuff</span></td>
+                                    <td class="fw-bold"/>
+                                    <td class="text-end fw-bold"><span t-out="category['qty']">0</span></td>
+                                    <td class="text-end fw-bold">
+                                        <t t-if="currency['position']">
+                                            <span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-esc="currency['symbol']">$</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-esc="currency['symbol']">$</span><span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr t-foreach="category['products']" t-as="line" class="border-bottom border-secondary">
+                                    <t t-set="internal_reference" t-value="line['code'] and '[%s] ' % line['code'] or ''"/>
+                                    <td class="ps-5"><span t-out="internal_reference">7897</span><span t-out="line['product_name']">Laptop</span></td>
+                                    <td/>
+                                    <td class="text-end">
+                                        <span t-out="line['quantity']">0</span>
+                                        <t t-if="line['uom'] != 'Units'">
+                                            <span t-out="line['uom']">Unit</span>
+                                        </t>
+                                    </td>
+                                    <td class="text-end">
+                                        <t t-if="currency['position']">
+                                            <span t-out="line['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-esc="currency['symbol']">$</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-esc="currency['symbol']">$</span><span t-out="line['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                        </t>
+                                        <t t-if="line['discount'] != 0">
+                                            Disc: <span t-out="line['discount']">0</span>%
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+                    <table class="table table-sm table-borderless">
+                        <tbody>
+                            <tr>
+                                <td><strong>Total</strong></td>
+                                <td/>
+                                <td class="text-end"><strong><span t-out="refund_info['qty']">0</span></strong></td>
+                                <td class="text-end">
+                                    <t t-if="currency['position']">
+                                        <strong><span t-out="refund_info['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-esc="currency['symbol']">$</span></strong>
+                                    </t>
+                                    <t t-else="">
+                                        <strong><span t-esc="currency['symbol']">$</span><span t-out="refund_info['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span></strong>
+                                    </t>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </xpath>
+        </template>
+    </data>
+</odoo>

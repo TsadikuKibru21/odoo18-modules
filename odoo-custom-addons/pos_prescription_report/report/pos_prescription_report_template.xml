@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- QWeb Report Template for POS Prescription Report -->
+    <template id="pos_prescription_report_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 style="text-align: center">POS Prescription Product</h2>
+                    
+                    <t t-set="doc" t-value="docs[0]"/>
+
+                    <!-- Report Details -->
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <p><strong class="me-1">Start Date:</strong> <span t-field="doc.start_date" t-options='{"widget": "date"}'/></p>
+                            <p><strong class="me-1">End Date:</strong> <span t-field="doc.end_date" t-options='{"widget": "date"}'/></p>
+                        </div>
+                        <div class="col-6">
+                            <p><strong class="me-1">POS Sessions:</strong> <span t-field="doc.pos_session_ids" widget="many2many_tags"/></p>
+                            <p><strong class="me-1">POS Orders:</strong> <span t-field="doc.pos_order_ids" widget="many2many_tags"/></p>
+                            <p><strong class="me-1">Products:</strong> <span t-field="doc.product_ids" widget="many2many_tags"/></p>
+                        </div>
+                    </div>
+
+                    <!-- Prescription Report Lines -->
+                    <t t-if="doc.report_line_ids">
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>POS Session</th>
+                                    <th>POS Order</th>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Tax</th>
+                                    <th>Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.report_line_ids" t-as="line">
+                                    <tr>
+                                        <td><span t-field="line.pos_session"/></td>
+                                        <td><span t-field="line.pos_order"/></td>
+                                        <td><span t-field="line.date"/></td>
+                                        <td><span t-field="line.product"/></td>
+                                        <td><span t-field="line.qty"/></td>
+                                        <td><span t-field="line.price"/></td>
+                                        <td><span t-field="line.tax"/></td>
+                                        <td><span t-field="line.total_amount"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-end"><strong>Total:</strong></td>
+                                    <td><strong t-esc="sum(line.qty for line in doc.report_line_ids)"/></td>
+                                    <td><strong t-esc="sum(line.price for line in doc.report_line_ids)"/></td>
+                                    <td><strong t-esc="sum(line.tax for line in doc.report_line_ids)"/></td>
+                                    <td><strong t-esc="sum(line.total_amount for line in doc.report_line_ids)"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Report Action -->
+    <record id="action_report_pos_prescription" model="ir.actions.report">
+        <field name="name">POS Prescription Report</field>
+        <field name="model">pos.prescription.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_prescription_report.pos_prescription_report_template</field>
+        <field name="report_file">pos_prescription_report.pos_prescription_report_template</field>
+        <field name="binding_model_id" ref="model_pos_prescription_report"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
